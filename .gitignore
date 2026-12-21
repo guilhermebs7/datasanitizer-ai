@@ -1,0 +1,26 @@
+# Pastas e arquivos do Maven
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# Configurações locais do IntelliJ IDEA
+.idea/
+*.iml
+*.ipr
+*.iws
+out/
+
+# Arquivos compilados e pacotes Java
+*.class
+*.war
+*.ear
+*.jar
+
+# Variáveis de ambiente e segredos
+.env
+.env.*
+!.env.example
+
+# Logs e arquivos do sistema operacional
+*.log
+.DS_Store
+Thumbs.db
