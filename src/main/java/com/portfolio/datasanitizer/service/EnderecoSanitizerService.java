@@ -2,8 +2,12 @@ package com.portfolio.datasanitizer.service;
 
 import com.portfolio.datasanitizer.dto.ConfiancaExtracao;
 import com.portfolio.datasanitizer.dto.Response.EnderecoResponse;
+import com.portfolio.datasanitizer.exception.LlmUnavailableException;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.stereotype.Service;
+import com.portfolio.datasanitizer.exception.LlmResponseParsingException;
+import org.springframework.web.client.ResourceAccessException;
+
 
 @Service
 public class EnderecoSanitizerService {
@@ -39,10 +43,23 @@ public class EnderecoSanitizerService {
         // impede que o usuário "feche" o delimitador e escape da área de dados
         String texto = rawText.replaceAll("(?i)</?\\s*endereco\\s*>", " ");
 
-        EnderecoResponse resposta = chatClient.prompt() //inicia a montagem de uma nova requisição para o modelo
-                .user(u -> u.text("<endereco>\n{texto}\n</endereco>").param("texto", texto)) //Envolve o texto do usuário nas tgas XML usando um template segura ({texto}) , separando claramente o que é dado do que é isntrução de sistema
-                .call()   //dispara a requisição HTTP para o Ollama e agurda a reposta
-                .entity(EnderecoResponse.class);   //é o recurso de Structured Output(recurso de LLMs que força a resposta a sseguir um formato rigído e pré-definido) do Spring AI. Por baixo dos panos , o Spring AI lê os campos do seu Record EnderecoResponse, gera um JSON Schema, envia junto no prompt instruindo o Ollama a responder estritmente naquele formato e converte o JSON de volta para uma instância Java.
+        EnderecoResponse resposta;
+        try {
+            resposta = chatClient.prompt() //inicia a montagem de uma nova requisição para o modelo
+                    .user(u -> u.text("<endereco>\n{texto}\n</endereco>").param("texto", texto)) //Envolve o texto do usuário nas tgas XML usando um template segura ({texto}) , separando claramente o que é dado do que é isntrução de sistema
+                    .call()   //dispara a requisição HTTP para o Ollama e agurda a reposta
+                    .entity(EnderecoResponse.class);   //é o recurso de Structured Output(recurso de LLMs que força a resposta a sseguir um formato rigído e pré-definido) do Spring AI. Por baixo dos panos , o Spring AI lê os campos do seu Record EnderecoResponse, gera um JSON Schema, envia junto no prompt instruindo o Ollama a responder estritmente naquele formato e converte o JSON de volta para uma instância Java.
+        }catch (ResourceAccessException ex){
+            //Primeiro captura falhas de rede/conexão com o Ollama (vira 503)
+            throw new LlmUnavailableException("Serviço de IA indisponível no momento.", ex);
+
+        }catch (RuntimeException ex){
+            throw new LlmResponseParsingException("Falha ao interpretar a resposta do modelo.", ex);// Depois captura falhas de conversão/JSON inválido (vira 422)
+        }
+
+        if (resposta == null) {
+            throw new LlmResponseParsingException("O modelo retornou uma resposta nula.", null);
+        }
         return normalizar(resposta);
     }
     // Modelos pequenos às vezes devolvem "" ou "null": o código não confia cegamente na saída
