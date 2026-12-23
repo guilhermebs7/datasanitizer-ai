@@ -20,6 +20,9 @@ out/
 .env.*
 !.env.example
 
+# Banco de dados local (H2)
+data/
+
 # Logs e arquivos do sistema operacional
 *.log
 .DS_Store
