@@ -3,9 +3,12 @@ package com.portfolio.datasanitizer.service;
 import com.portfolio.datasanitizer.dto.Categoria;
 import com.portfolio.datasanitizer.dto.Response.FeedbackResponse;
 import com.portfolio.datasanitizer.dto.Sentimento;
+import com.portfolio.datasanitizer.exception.LlmResponseParsingException;
+import com.portfolio.datasanitizer.exception.LlmUnavailableException;
 import com.portfolio.datasanitizer.util.PromptInputCleaner;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.ResourceAccessException;
 
 @Service
 public class FeedbackAnalyzerService {
@@ -49,10 +52,20 @@ public class FeedbackAnalyzerService {
     public FeedbackResponse analyze(String rawText) {
         String texto = PromptInputCleaner.stripDelimiter(rawText, "relato");
 
-        FeedbackResponse resposta = chatClient.prompt()
-                .user(u -> u.text("<relato>\n{texto}\n</relato>").param("texto", texto))
-                .call()
-                .entity(FeedbackResponse.class);
+        FeedbackResponse resposta;
+        try{
+            resposta = chatClient.prompt()
+                    .user(u -> u.text("<relato>\n{texto}\n</relato>").param("texto", texto))
+                    .call()
+                    .entity(FeedbackResponse.class);
+        } catch (ResourceAccessException ex) {
+            throw new LlmUnavailableException("Serviço de IA indisponível no momento.", ex);
+        }catch (RuntimeException ex){
+            throw new LlmResponseParsingException("Falha ao interpretar a resposta do modelo.", ex);
+        }
+        if (resposta == null) {
+            throw new LlmResponseParsingException("O modelo retornou uma resposta nula.", null);
+        }
 
         return normalizar(resposta);
     }
