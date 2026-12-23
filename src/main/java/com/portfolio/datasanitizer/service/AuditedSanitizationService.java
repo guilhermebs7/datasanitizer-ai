@@ -43,7 +43,7 @@ public class AuditedSanitizationService {
         this.jsonMapper = jsonMapper;
         this.modelName = modelName;
     }
-    public Processed<EnderecoResponse> sanitizeAddress(String rawText) {   //• Recebe um texto bruto (rawText) para higienização de endereço e delega a execução para o método privado execute, passando o tipo ENDERECO e a referência do método addressService::sanitize.
+    public Processed<EnderecoResponse> sanitizeAddress(String rawText) {   //• Recebe um texto bruto (rawText) para higienização de endereço e delega a execução para o método privado execute, passando o tipo ENDERECO e a referência do método enderecoService::sanitize.
         return execute(TipoOperacao.ENDERECO, rawText, enderecoService::sanitize);
     }
     public Processed<FeedbackResponse> analyzeFeedback(String rawText) {
