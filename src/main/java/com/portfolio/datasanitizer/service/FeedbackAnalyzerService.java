@@ -43,7 +43,7 @@ public class FeedbackAnalyzerService {
             Saída: {"categoria":"OUTRO","sentimento":"NEUTRO","urgencia":1,"resumoTecnico":"Texto sem relato válido.","codigoErroIdentificado":null}
             """;
 
-    private final ChatClient chatClient;
+    private final ChatClient chatClient;  //ChatClient é a interface principal usada para enviar prompts e receber respostas de modelos de IA.
 
     public FeedbackAnalyzerService(ChatClient.Builder builder) {
         this.chatClient = builder.defaultSystem(SYSTEM_PROMPT).build();
