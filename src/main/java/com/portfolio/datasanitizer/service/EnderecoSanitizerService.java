@@ -34,7 +34,7 @@ public class EnderecoSanitizerService {
             Saída: {"logradouro":null,"numero":null,"complemento":null,"bairro":null,"cidade":null,"uf":null,"cep":null,"pontoReferencia":null,"confiancaExtracao":"BAIXA"}
             """;
 
-    private final ChatClient chatClient;
+    private final ChatClient chatClient; //ChatClient é a interface principal usada para enviar prompts e receber respostas de modelos de IA.
 
     public EnderecoSanitizerService(ChatClient.Builder builder){     // o Spring entrega um chatCliente.Builder ja configurado com as propriedades do OLLama
         this.chatClient = builder.defaultSystem(SYSTEM_PROMPT).build();                       //.defaultSystems constroi o cliente de chat fixando o system_prompt em todas as chamadas feitas por essa instÂncia, evitando repetir essas instruções a cada requisição
