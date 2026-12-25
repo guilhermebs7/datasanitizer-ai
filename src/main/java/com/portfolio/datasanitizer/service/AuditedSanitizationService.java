@@ -70,13 +70,13 @@ public class AuditedSanitizationService {
         return new LoteResponse(tipo, textos.size(), sucessos, itens);
     }
     private <T> Processed<T> execute(TipoOperacao tipo, String rawText, Function<String, T> operacao) {
-        long inicio = System.nanoTime();
+        long inicio = System.nanoTime();    //cronômetro  começa
         try {
-            T resultado = operacao.apply(rawText);
-            long ms = elapsedMs(inicio);
-            salvar(tipo, rawText, jsonMapper.writeValueAsString(resultado), ms, AuditStatus.SUCESSO, null);
+            T resultado = operacao.apply(rawText); //chama o serviço que fala com o Ollama
+            long ms = elapsedMs(inicio); //cronômetro para
+            salvar(tipo, rawText, jsonMapper.writeValueAsString(resultado), ms, AuditStatus.SUCESSO, null); //grava a latência(latência= tempo de atraso de um ação)  na auditoria
             log.info("{} processado com sucesso em {} ms (modelo {})", tipo, ms, modelName);
-            return new Processed<>(resultado, ms);
+            return new Processed<>(resultado, ms);      //devolve o dado + tempo
         } catch (RuntimeException e) {
             long ms = elapsedMs(inicio);
             salvar(tipo, rawText, null, ms, AuditStatus.FRACASSADA, truncar(e.getMessage()));
